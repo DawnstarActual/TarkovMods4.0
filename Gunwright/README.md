@@ -35,29 +35,25 @@ Headgear, armor, rig, plate and weapon presets live in `user\mods\Gunwright\db\`
 - `IsArmor`: marks a gear preset as armor/helmet so `EnableArmorOffers` can hide it
 - Keys are case-sensitive (`RootTpl`, `Attachments`, `Slot`, `Tpl`)
 
-Prices are automatic: for each item, the average of its handbook and ragfair baseline price is summed over the preset to get a raw value, then a rarity-based multiplier is applied. Weapon and gear presets have unlimited stock; ammunition stock follows its loyalty tier.
+Prices are automatic: for each item, the average of its handbook and ragfair baseline price is summed over the preset to get a raw value, then a rarity-based multiplier is applied. Weapon and gear presets have unlimited stock; ammo availability and purchase limits are controlled separately.
 
 ## Ammunition and loyalty
 
-The trader has four loyalty levels. The minimum sales sums are 0, 500,000, 1,500,000, and 3,000,000 roubles for levels 1 through 4. In `catalog.json`, `AmmoPresets.Best` is offered at level 4 with a 300-round stock and purchase limit; `SecondBest` is offered at level 3 with a 500-round stock and purchase limit; `Average` is unlimited at level 2. Ammo prices use the configured automatic price calculation.
+The trader has four loyalty levels. The minimum sales sums are 0, 500,000, 1,500,000, and 3,000,000 roubles for levels 1 through 4. Ammo is disabled by default with `"disableAmmo": true` in `catalog.json`. Set it to `false` to enable unlimited stock with a 300-round purchase cap per ammo type; the cap is retained during background assort rebuilds and follows the game's trader restock. Ammo prices use the configured automatic price calculation. When enabled, `AmmoPresets.Best` is LL4, `SecondBest` is LL3, and `Average` is LL2.
 
-Weapon presets in `config.json` follow their Gunsmith task number: Gunsmith 01–10 unlock at LL1, 11–20 at LL2, and 21 onward at LL3. Other named task presets, such as Gunsmith Friend and Test Drive, unlock at LL3.
+Weapon presets in `config.json` include the original Gunsmith task offers and custom builds. Gunsmith 01–10 unlock at LL1, 11–20 at LL2, and 21 onward at LL3. Other named task presets, such as Gunsmith Friend and Test Drive, unlock at LL3. The trader response removes offers above the player's current loyalty level. Custom builds that duplicate a weapon template already offered are skipped, while the original Gunsmith task offers are retained.
 
 The catalog includes all listed rounds available in the SPT 5 item database. Rounds not present in the database are skipped rather than synthesized.
 
-Curated weapon builds are also unlocked by loyalty:
+`CrateOffers` in `catalog.json` adds one trader row per crate category, with the configured loyalty level and fixed rouble price. When that offer is purchased, Gunwright selects one valid template from its `Templates` list for the delivered crate. A single-template offer always delivers that template. At startup, missing SPT random-loot profiles are filled from a matching crate tier so every offered crate can be opened; existing per-template profiles are preserved.
 
-- `LowTierWeaponPresets` (level 2): AKS-74U, UMP-45, OP-SKS, PP-9 Klin, MP5K, MP9-N, MP-153, VPO-215, ADAR, Vepr Hunter, RFB, SV-98, and AK-103.
-- `MediumTierWeaponPresets` (level 3): AUG A3 M1, AK-74N, MPX, Benelli M3, M1A, AA-12, AXMC, DVL-10, and RSASS.
-- `TopTierWeaponPresets` (level 4): MDR 7.62, Mk47, MCX-SPEAR, Vector .45, MP7A2, MCX .300 Blackout, HK 416A5, AS VAL, RD-704, SR-25, and M4A1.
+The 72 custom weapon builds imported from `sample.json` are in `WeaponPresets` alongside the original task offers. Their `LL1`, `LL2`, or `LL3` name prefix selects loyalty level 1, 2, or 3. Each custom build's name is also stored as the weapon's item tag. To avoid duplicate-looking trader rows, the original task offers take priority, then only one custom build per weapon template is offered; the lowest-loyalty custom build wins. The previous curated tier build groups are not offered.
 
-Each weapon has three distinct builds at the same loyalty level. Builds use compatible SPT 5 item slots; grenade launchers are excluded, and magazines are limited to a two-cell footprint. Top-tier builds include a foregrip, an optic, a tactical device, and an upgraded stock where the weapon supports them. Prices remain automatic, so their exact totals depend on the server's item prices and `PriceConfig`.
-
-Gunsmith 25 and Test Drive 4 are not offered because their weapons only support 2x2 magazines, which exceed the magazine-size limit.
+Each offer uses the custom attachment hierarchy exactly as supplied in `sample.json`. Prices remain automatic and depend on the server's item prices and `PriceConfig`.
 
 Armor and helmet offers are tiered as well. LL2 adds 6B13 and 6B3TM-01M armor plus an SSh-68; LL3 adds an ANA M1, TC-2001, and Caiman kit; LL4 adds Zhuk, Bagariy, and a FAST MT kit. Existing high-class armor presets and plates are now LL3, and compatible plates are included in the carrier builds.
 
-`EnableArmorOffers` and `EnableHighTierAmmoOffers` in `db/config.json` let you tune the assort independently. Set `EnableArmorOffers` to `false` to hide armor and helmet offers while keeping non-armor headsets; set `EnableHighTierAmmoOffers` to `false` to hide LL3 second-best and LL4 best ammo while retaining unlimited LL2 average ammo. Both settings default to `true`.
+`EnableArmorOffers` and `EnableHighTierAmmoOffers` in `db/config.json` let you tune the assort independently. Set `EnableArmorOffers` to `false` to hide armor and helmet offers while keeping non-armor headsets; when ammo is enabled, set `EnableHighTierAmmoOffers` to `false` to hide LL3 second-best and LL4 best ammo while retaining LL2 average ammo. Both settings default to `true`.
 
 ## Pricing
 

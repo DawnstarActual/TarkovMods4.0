@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Spt.Tables;
 
@@ -30,11 +31,22 @@ public class PresetConfig
 
 public class GunwrightCatalog
 {
+    [JsonPropertyName("disableAmmo")]
+    public bool DisableAmmo { get; set; } = true;
+    public List<CrateOffer>? CrateOffers { get; set; }
     public Dictionary<string, List<Item>>? CustomWeaponPresets { get; set; }
     public Dictionary<string, List<Item>>? LowTierWeaponPresets { get; set; }
     public Dictionary<string, List<Item>>? MediumTierWeaponPresets { get; set; }
     public Dictionary<string, List<Item>>? TopTierWeaponPresets { get; set; }
     public AmmoPresetTiers? AmmoPresets { get; set; }
+}
+
+public class CrateOffer
+{
+    public string Name { get; set; } = string.Empty;
+    public int LoyaltyLevel { get; set; } = 1;
+    public int Price { get; set; }
+    public List<string> Templates { get; set; } = [];
 }
 
 public class AmmoPresetTiers
